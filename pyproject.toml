@@ -68,6 +68,8 @@ ignore = ["PLR0913"]
 
 [tool.mypy]
 python_version = "3.11"
+# Lets mypy resolve `import lpe` even in pre-commit's isolated env (src layout).
+mypy_path = "src"
 strict = true
 warn_unused_ignores = true
 warn_redundant_casts = true

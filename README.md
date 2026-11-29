@@ -61,4 +61,5 @@ This generates:
 - Run tests with `python -m pytest` to avoid PATH/plugin surprises.
 
 **Contributing**
-See `CONTRIBUTING.md`.
+See `CONTRIBUTING.md`, and [`docs/git-workflow.md`](docs/git-workflow.md) for the step-by-step
+branch → commit → push → pull request → merge cycle.

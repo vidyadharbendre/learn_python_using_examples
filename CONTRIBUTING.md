@@ -8,6 +8,7 @@ Thanks for contributing. This repo is intentionally small and strict to keep qua
 - Run `pre-commit install`.
 
 **Development Workflow**
+Full step-by-step guide with troubleshooting: [`docs/git-workflow.md`](docs/git-workflow.md).
 - `main` is always releasable.
 - Create a feature branch: `git checkout -b feat/<short-topic>`.
 - Keep changes small and focused.
