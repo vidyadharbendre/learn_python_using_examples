@@ -18,6 +18,7 @@ from __future__ import annotations
 import calendar
 import importlib.util
 import sys
+from importlib import metadata
 from pathlib import Path
 from types import ModuleType
 
@@ -40,7 +41,19 @@ def load(path: Path) -> ModuleType:
 
 
 pm = load(LESSON)
-HAS_HYPOTHESIS = importlib.util.find_spec("hypothesis") is not None
+
+
+def is_installed(distribution: str) -> bool:
+    """Ask pip's metadata, not the import system: a half-removed package can leave an
+    empty folder behind that still "imports" (as a namespace package)."""
+    try:
+        metadata.version(distribution)
+    except metadata.PackageNotFoundError:
+        return False
+    return True
+
+
+HAS_HYPOTHESIS = is_installed("hypothesis")
 
 
 # --- 1. One argument, many values ------------------------------------------------------
@@ -133,7 +146,7 @@ def test_common_passwords_are_flagged(password: str) -> None:
 
 @pytest.mark.skipif(not HAS_HYPOTHESIS, reason="optional: pip install hypothesis")
 def test_leap_year_property_decorator_style() -> None:
-    hypothesis = pytest.importorskip("hypothesis")
+    hypothesis = pytest.importorskip("hypothesis", minversion="6.0")
     st = pytest.importorskip("hypothesis.strategies")
 
     def matches_stdlib(year: int) -> None:
@@ -144,7 +157,9 @@ def test_leap_year_property_decorator_style() -> None:
 
 
 def test_password_property_inline_style() -> None:
-    hypothesis = pytest.importorskip("hypothesis")  # skips right here if not installed
+    hypothesis = pytest.importorskip(
+        "hypothesis", minversion="6.0"
+    )  # skips right here if not installed
     st = pytest.importorskip("hypothesis.strategies")
 
     def short_is_never_strong(pw: str) -> None:
