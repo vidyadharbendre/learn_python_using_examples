@@ -50,6 +50,8 @@ repos:
           - "structlog>=24.1"
           - "typer>=0.12"
           - "rich>=13.7"
+          # test deps, so mypy can type-check tests (e.g. @pytest.mark.parametrize)
+          - "pytest>=8.2"
           # stubs
           - "types-requests"
 

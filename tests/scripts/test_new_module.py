@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
+from types import ModuleType
+
+import pytest
 
 
-def load_new_module():
+def load_new_module() -> ModuleType:
     root = Path(__file__).resolve().parents[2]
     script_path = root / "scripts" / "new_module.py"
     spec = importlib.util.spec_from_file_location("new_module", script_path)
@@ -14,7 +17,9 @@ def load_new_module():
     return module
 
 
-def test_new_module_usage(monkeypatch, capsys):
+def test_new_module_usage(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     module = load_new_module()
     monkeypatch.setattr(module, "__file__", str(Path("/tmp") / "scripts" / "new_module.py"))
     monkeypatch.setattr(module.sys, "argv", ["new_module.py"])
@@ -24,7 +29,9 @@ def test_new_module_usage(monkeypatch, capsys):
     assert "Usage: python scripts/new_module.py" in out
 
 
-def test_new_module_invalid_name(monkeypatch, capsys):
+def test_new_module_invalid_name(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     module = load_new_module()
     monkeypatch.setattr(module, "__file__", str(Path("/tmp") / "scripts" / "new_module.py"))
     monkeypatch.setattr(module.sys, "argv", ["new_module.py", "bad-name"])
@@ -34,7 +41,9 @@ def test_new_module_invalid_name(monkeypatch, capsys):
     assert "Invalid module name" in out
 
 
-def test_new_module_creates_scaffold(tmp_path, monkeypatch, capsys):
+def test_new_module_creates_scaffold(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     module = load_new_module()
     fake_script = tmp_path / "scripts" / "new_module.py"
     fake_script.parent.mkdir(parents=True, exist_ok=True)
