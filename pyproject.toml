@@ -46,6 +46,10 @@ minversion = "8.0"
 addopts = "-q --strict-markers"
 testpaths = ["tests"]
 asyncio_mode = "auto"
+# --strict-markers (above) rejects any marker not listed here, so typos fail loudly.
+markers = [
+  "slow: long-running tests (deselect with -m 'not slow')",
+]
 
 [tool.coverage.run]
 branch = true
