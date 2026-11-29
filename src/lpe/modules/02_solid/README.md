@@ -88,15 +88,16 @@ Create `src/report_kata.py` and start from this deliberately bad class:
 ```python
 class SalesReport:
     def generate(self, csv_path: str, fmt: str, email_to: str) -> None:
-        rows = [line.split(",") for line in open(csv_path)]   # reading
-        total = sum(float(r[2]) for r in rows)                # calculating
-        if fmt == "text":                                     # formatting (if/elif)
+        rows = [line.split(",") for line in open(csv_path)]  # reading
+        total = sum(float(r[2]) for r in rows)  # calculating
+        if fmt == "text":  # formatting (if/elif)
             out = f"Total: {total}"
         elif fmt == "html":
             out = f"<h1>Total: {total}</h1>"
         else:
             raise ValueError(fmt)
-        import smtplib                                        # sending (hard-wired)
+        import smtplib  # sending (hard-wired)
+
         smtplib.SMTP("smtp.example.com").sendmail("me", email_to, out)
 ```
 
