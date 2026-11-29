@@ -37,13 +37,13 @@ repos:
       - id: ruff-format
 
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.10.1
+    rev: v1.19.1  # keep in sync with the mypy pin in pyproject.toml
     hooks:
       - id: mypy
         args: ["--config-file=pyproject.toml"]
         additional_dependencies:
           # runtime deps used in typed imports
-          - "pydantic>=2.7"
+          - "pydantic>=2.11"
           - "pydantic-settings>=2.3"
           - "httpx>=0.27"
           - "tenacity>=8.2"
