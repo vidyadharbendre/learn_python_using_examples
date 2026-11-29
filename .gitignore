@@ -13,6 +13,8 @@ htmlcov/
 .venv/
 .env
 .env.*
+# ...except the template, which holds only placeholder values and IS committed
+!.env.example
 
 # OS/Editors
 .DS_Store
