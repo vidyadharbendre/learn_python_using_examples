@@ -8,7 +8,7 @@ Keep this open the first few times; after a week it becomes muscle memory.
 ```
             main  ●──────────────────────────────●  (always working, CI green)
                    \                            /
-  feat/01-oop       ●── commit ── commit ── PR ┘   squash-merge on GitHub
+  feat/01-oop       ●── commit ── commit ── PR ┘   gh pr merge --squash
                    ↑                         ↑
               branch from              push + open
               latest main              pull request
@@ -19,7 +19,7 @@ Every piece of work follows the same loop:
 1. **Start**: update `main`, create a branch.
 2. **Work**: edit, commit small and often.
 3. **Share**: push the branch to GitHub.
-4. **Merge**: open a Pull Request (PR), let CI pass, squash-merge.
+4. **Merge**: open a Pull Request (PR), let CI pass, squash-merge (all with `gh` in the terminal).
 5. **Clean up**: update local `main`, delete the branch.
 
 Why not merge into `main` on your own machine? A pull request runs CI (tests, lint, type
@@ -43,9 +43,10 @@ git config --global pull.rebase false
 # Default branch name for new repos
 git config --global init.defaultBranch main
 
-# GitHub CLI (optional, lets you open PRs from the terminal)
-brew install gh          # macOS
-gh auth login
+# GitHub CLI: open, check, and merge PRs from the terminal (used in step 4)
+brew install gh          # macOS  (Linux/Windows: https://cli.github.com/)
+gh auth login            # choose GitHub.com → HTTPS → login with a web browser
+gh auth status           # confirm you are logged in
 
 # Inside this repo: install the dev tools and the pre-commit hooks
 python3 -m venv .venv
@@ -108,31 +109,90 @@ git push                         # every later push on the same branch
 `-u` ("upstream") links your local branch to the GitHub one, so plain `git push` and
 `git pull` work afterwards.
 
-### 4. Merge: open a Pull Request, then merge on GitHub
+### 4. Merge: open a Pull Request and merge it, all from the terminal
+
+Uses the GitHub CLI (`gh`); see one-time setup. No browser needed.
 
 ```bash
-gh pr create --fill              # or click "Compare & pull request" on GitHub
+gh pr create --fill              # 4a. open the PR (title/body from your commits)
+gh pr checks --watch             # 4b. wait for CI; shows live status until it finishes
+gh pr diff                       # 4c. review your own changes once, like a reviewer would
+gh pr merge --squash --delete-branch   # 4d. merge + delete the branch (GitHub and local)
 ```
 
-Then on GitHub:
+What each step does:
 
-1. Wait for the **CI check to turn green**. If it fails, fix locally, commit, `git push`;
-   the PR updates automatically.
-2. Read through the **Files changed** tab once, as a reviewer would.
-3. Click **Squash and merge**. All branch commits become one clean commit on `main`.
-4. Click **Delete branch** to remove the branch on GitHub.
+| Step | Command | Notes |
+|---|---|---|
+| 4a | `gh pr create --fill` | Creates the PR from the current branch into `main`. Prints the PR URL. |
+| 4b | `gh pr checks --watch` | Waits until CI passes ✓ or fails ✗. **Only continue when all checks pass.** |
+| 4c | `gh pr diff` | Shows the full diff. `gh pr view` shows title, description, and status. |
+| 4d | `gh pr merge --squash --delete-branch` | Squashes all branch commits into one commit on `main`, deletes the branch on GitHub **and** locally, and switches you to `main`. |
+
+**If CI fails at 4b**: read the failure with `gh run view --log-failed`, fix the code
+locally, then `git add` → `git commit` → `git push`. The PR updates automatically; run
+`gh pr checks --watch` again.
+
+**Shortcut**: `gh pr merge --squash --delete-branch --auto` right after 4a tells GitHub to
+merge by itself as soon as CI passes. (Requires "Allow auto-merge" in the repo's
+Settings → General; without it, use the step-by-step version.)
 
 ### 5. Clean up: bring the merge down to your machine
 
 ```bash
-git checkout main
+git checkout main             # (gh pr merge usually already did this)
 git pull                      # main now contains your merged work
-git branch -D feat/01-oop     # delete the local branch
+git branch -D feat/01-oop     # delete the local branch, if it still exists
 git fetch --prune             # forget remote branches that were deleted on GitHub
+git log --oneline -3          # confirm your squashed commit is on top of main
 ```
+
+If `git branch -D` says `branch 'feat/01-oop' not found`, that's fine: `gh pr merge
+--delete-branch` already removed it.
 
 Why `-D` (capital)? After a *squash* merge, the commit on `main` is new, so git cannot tell
 your branch was merged and a lowercase `-d` refuses. It is safe: the work is in `main`.
+
+### The whole cycle in one block
+
+```bash
+# 1. start
+git checkout main && git pull
+git checkout -b feat/01-oop
+
+# 2. work (repeat)
+git status
+git add .
+git commit -m "feat: add inheritance lesson"
+
+# 3. share
+git push -u origin feat/01-oop
+
+# 4. merge
+gh pr create --fill
+gh pr checks --watch
+gh pr merge --squash --delete-branch
+
+# 5. clean up
+git checkout main && git pull
+git fetch --prune
+```
+
+### Alternative: merge locally with plain git (no pull request)
+
+Possible, but **not recommended**: CI only runs *after* the code is already on `main`, so
+a broken change can land there. Use it only when `gh` is unavailable.
+
+```bash
+pre-commit run --all-files && python -m pytest   # you are the only safety net, so check first
+git checkout main
+git pull
+git merge --squash feat/01-oop                   # stage all branch changes as one change
+git commit -m "feat: add OOP foundations module"
+git push
+git branch -D feat/01-oop
+git push origin --delete feat/01-oop             # only if you had pushed the branch
+```
 
 Then go back to step 1 for the next piece of work.
 
@@ -299,7 +359,7 @@ git stash pop            # bring them back
 ```
 
 ### `error: the branch 'feat/x' is not fully merged`
-You used `git branch -d` after a squash merge. Confirm the PR was merged on GitHub, then
+You used `git branch -d` after a squash merge. Confirm the PR was merged (`gh pr list --state merged`), then
 use `git branch -D feat/x`.
 
 ---
@@ -316,8 +376,13 @@ use `git branch -D feat/x`.
 | First push of a branch | `git push -u origin feat/topic` |
 | Later pushes | `git push` |
 | Open a PR | `gh pr create --fill` |
-| Check PR / CI status | `gh pr status` · `gh pr checks` |
-| After merge | `git checkout main && git pull && git branch -D feat/topic` |
+| Wait for CI | `gh pr checks --watch` |
+| See why CI failed | `gh run view --log-failed` |
+| Review the PR diff | `gh pr diff` · `gh pr view` |
+| Merge the PR | `gh pr merge --squash --delete-branch` |
+| Open the PR in a browser (optional) | `gh pr view --web` |
+| List my PRs | `gh pr status` · `gh pr list --state all` |
+| After merge | `git checkout main && git pull && git fetch --prune` |
 | List branches | `git branch` (local) · `git branch -a` (all) |
 | View history | `git log --oneline --graph -15` |
 
