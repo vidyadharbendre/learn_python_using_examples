@@ -1,0 +1,30 @@
+# An example task file for the capstone 01 task runner.
+# Every command runs the current Python interpreter, so it works on any OS.
+#
+#   python src/lpe/capstones/01_cli_taskrunner/taskrunner_cli.py -f src/lpe/capstones/01_cli_taskrunner/example/tasks.toml run
+#   (run it twice: the second time, "build" is skipped because it is up to date)
+
+default = "report"
+
+[vars]
+out = "build"
+
+[tasks.clean]
+description = "Delete generated files"
+cmd = ["{python}", "-c", "import shutil; shutil.rmtree('{out}', ignore_errors=True)"]
+
+[tasks.build]
+description = "Generate build/data.txt from data/*.txt"
+cmd = ["{python}", "-c", "import pathlib; d = pathlib.Path('{out}'); d.mkdir(exist_ok=True); (d / 'data.txt').write_text(''.join(sorted(p.read_text() for p in pathlib.Path('data').glob('*.txt'))))"]
+inputs = ["data/*.txt"]
+outputs = ["build/data.txt"]
+
+[tasks.check]
+description = "Verify the build output is not empty"
+cmd = ["{python}", "-c", "import pathlib, sys; sys.exit(0 if pathlib.Path('{out}/data.txt').read_text() else 1)"]
+deps = ["build"]
+
+[tasks.report]
+description = "Print a line count"
+cmd = ["{python}", "-c", "import pathlib; print(len(pathlib.Path('{out}/data.txt').read_text().splitlines()), 'lines')"]
+deps = ["check"]
