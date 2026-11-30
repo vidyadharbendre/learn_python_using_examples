@@ -48,7 +48,7 @@ don't each reinvent the same plumbing. Your implementations may use it too:
 | # | Capstone | You build | Combines modules | Status |
 |---|---|---|---|---|
 | 01 | [`cli_taskrunner`](01_cli_taskrunner/README.md) | a "make"-like task runner: TOML tasks, dependency graph, retries, up-to-date checks, CLI | 03, 04, 05, 07, 09, 12 | ready |
-| 02 | `async_api_client` | a typed async SDK for a paginated, rate-limited API, with retries and a circuit breaker | 04, 06, 07 | planned |
+| 02 | [`async_api_client`](02_async_api_client/README.md) | a typed async SDK for a paginated, rate-limited API, with retries and a circuit breaker | 04, 06, 07 | ready |
 | 03 | `fastapi_service` | a REST service with auth, validation, persistence, and Problem Details errors | 04, 08, 10 | planned |
 | 04 | `async_worker` | a background job queue: SQLite-backed, concurrent workers, retries, dead letters, graceful shutdown | 06, 07, 10 | planned |
 | 05 | `plugin_arch` | a plugin system: discovery, a versioned plugin API, isolation of failing plugins | 01, 02, 05, 12 | planned |
