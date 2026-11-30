@@ -52,6 +52,7 @@ repos:
           - "rich>=13.7"
           # test deps, so mypy can type-check tests (e.g. @pytest.mark.parametrize)
           - "pytest>=8.2"
+          - "respx>=0.21"  # mocks httpx in tests (module 07)
           # stubs
           - "types-requests"
 
