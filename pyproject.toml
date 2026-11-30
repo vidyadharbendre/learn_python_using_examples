@@ -36,6 +36,7 @@ fastapi = [
   "fastapi>=0.111",
   "uvicorn[standard]>=0.30",
   "python-multipart>=0.0.9",
+  "httpx2>=2.16",  # Starlette's TestClient uses httpx2 (plain httpx is deprecated there)
 ]
 
 [tool.hatch.build.targets.wheel]
